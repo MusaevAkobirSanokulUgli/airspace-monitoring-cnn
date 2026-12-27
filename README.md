@@ -2,9 +2,9 @@
 
 A fixed camera watches simulated airspace, a compact CNN separates aircraft, cooperative drones and birds, and a decision gate determines whether a helper drone may be sent.
 
-[![Demo](media/demo.gif)](18_Airspace_Monitoring_Assistance/videos/airspace_monitor.mp4)
+[![Demo](media/demo.gif)](https://cdn.jsdelivr.net/gh/MusaevAkobirSanokulUgli/airspace-monitoring-cnn@main/18_Airspace_Monitoring_Assistance/videos/airspace_monitor.mp4)
 
-**[Watch the full video](18_Airspace_Monitoring_Assistance/videos/airspace_monitor.mp4)**
+**[Watch the full video](https://cdn.jsdelivr.net/gh/MusaevAkobirSanokulUgli/airspace-monitoring-cnn@main/18_Airspace_Monitoring_Assistance/videos/airspace_monitor.mp4)**
 
 ![Isaac Sim](https://img.shields.io/badge/Isaac_Sim-4.5-76B900) ![Python](https://img.shields.io/badge/Python-3-3776AB) ![Validation](https://img.shields.io/badge/validation-simulation-555)
 
