@@ -1,0 +1,26 @@
+{
+  "frozen_model": true,
+  "correct": 241,
+  "detected_crops": 262,
+  "detector_misses": 8,
+  "conditional_accuracy": 0.9198473282442748,
+  "end_to_end_accuracy": 0.8925925925925926,
+  "confusion": [
+    [
+      86,
+      3,
+      1
+    ],
+    [
+      0,
+      84,
+      5
+    ],
+    [
+      0,
+      12,
+      71
+    ]
+  ],
+  "heldout_seed": 1815
+}

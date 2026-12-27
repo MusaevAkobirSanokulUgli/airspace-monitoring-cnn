@@ -1,0 +1,368 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary physicsSettings = {
+            int "/persistent/simulation/minFrameRate" = 20
+            bool "/physics/updateParticlesToUsd" = 0
+            bool "/physics/updateToUsd" = 0
+            bool "/physics/updateVelocitiesToUsd" = 0
+        }
+    }
+    endTimeCode = 1000000
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 20
+    upAxis = "Z"
+)
+
+over "Render" (
+    hide_in_stage_window = true
+)
+{
+}
+
+def Scope "Replicator"
+{
+    def OmniGraph "SDGPipeline"
+    {
+        token evaluationMode = "Automatic"
+        token evaluator:type = "execution"
+        token fabricCacheBacking = "Shared"
+        int2 fileFormatVersion = (1, 9)
+        custom int64 graph:variable:globalSeed (
+            customData = {
+                token scope = "private"
+            }
+            displayName = "globalSeed"
+        )
+        token pipelineStage = "pipelineStageSimulation"
+    }
+}
+
+def PhysicsScene "physicsScene" (
+    prepend apiSchemas = ["PhysxSceneAPI", "MaterialBindingAPI"]
+)
+{
+    rel material:binding:physics = </physicsScene/defaultMaterial> (
+        bindMaterialAs = "strongerThanDescendants"
+    )
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+    float physxScene:bounceThreshold = 0.5
+    uniform token physxScene:broadphaseType = "GPU"
+    bool physxScene:enableCCD = 0
+    bool physxScene:enableEnhancedDeterminism = 0
+    bool physxScene:enableGPUDynamics = 1
+    bool physxScene:enableSceneQuerySupport = 0
+    bool physxScene:enableStabilization = 1
+    float physxScene:frictionCorrelationDistance = 0.025
+    float physxScene:frictionOffsetThreshold = 0.04
+    uint physxScene:gpuCollisionStackSize = 67108864
+    uint physxScene:gpuFoundLostAggregatePairsCapacity = 33554432
+    uint physxScene:gpuFoundLostPairsCapacity = 2097152
+    uint physxScene:gpuHeapCapacity = 67108864
+    uint physxScene:gpuMaxNumPartitions = 8
+    uint physxScene:gpuMaxParticleContacts = 1048576
+    uint physxScene:gpuMaxRigidContactCount = 8388608
+    uint physxScene:gpuMaxRigidPatchCount = 163840
+    uint physxScene:gpuMaxSoftBodyContacts = 1048576
+    uint64 physxScene:gpuTempBufferCapacity = 16777216
+    uint physxScene:gpuTotalAggregatePairsCapacity = 2097152
+    uniform uint physxScene:maxPositionIterationCount = 255
+    uniform uint physxScene:maxVelocityIterationCount = 255
+    uniform uint physxScene:minPositionIterationCount = 1
+    uniform uint physxScene:minVelocityIterationCount = 0
+    uniform token physxScene:solverType = "TGS"
+    uint physxScene:timeStepsPerSecond = 100
+
+    def Material "defaultMaterial" (
+        prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+    )
+    {
+        float physics:dynamicFriction = 1
+        float physics:restitution = 0
+        float physics:staticFriction = 1
+        float physxMaterial:compliantContactDamping = 0
+        float physxMaterial:compliantContactStiffness = 0
+        uniform token physxMaterial:frictionCombineMode = "multiply"
+        bool physxMaterial:improvePatchFriction = 1
+        uniform token physxMaterial:restitutionCombineMode = "multiply"
+    }
+}
+
+def "World"
+{
+    def Scope "envs"
+    {
+        def Xform "env_0"
+        {
+            quatd xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1, 1, 1)
+            double3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def Xform "Robot" (
+                prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Robots/Crazyflie/cf2x.usd@
+            )
+            {
+                bool physxArticulation:enabledSelfCollisions = 0
+                float physxArticulation:sleepThreshold = 0.005
+                int physxArticulation:solverPositionIterationCount = 4
+                int physxArticulation:solverVelocityIterationCount = 0
+                float physxArticulation:stabilizationThreshold = 0.001
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0.5)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                over "body" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+
+                    def Cube "ObserverBeacon"
+                    {
+                        color3f[] primvars:displayColor = [(0.015, 0.08, 0.9)]
+                        double size = 1
+                        float3 xformOp:scale = (0.04, 0.04, 0.005)
+                        double3 xformOp:translate = (0, 0, 0.015)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                over "m1_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m2_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m3_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m4_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+            }
+
+            def Xform "Peer" (
+                prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Robots/Crazyflie/cf2x.usd@
+            )
+            {
+                bool physxArticulation:enabledSelfCollisions = 0
+                float physxArticulation:sleepThreshold = 0.005
+                int physxArticulation:solverPositionIterationCount = 4
+                int physxArticulation:solverVelocityIterationCount = 0
+                float physxArticulation:stabilizationThreshold = 0.001
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0.5)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                over "body" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+
+                    def Cube "VisualBeacon"
+                    {
+                        color3f[] primvars:displayColor = [(0.95, 0.015, 0.015)]
+                        double size = 1
+                        float3 xformOp:scale = (0.1, 0.1, 0.005)
+                        double3 xformOp:translate = (0, 0, 0.015)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                over "m1_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m2_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m3_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+
+                over "m4_prop" (
+                    prepend apiSchemas = ["PhysxRigidBodyAPI"]
+                )
+                {
+                    bool physxRigidBody:disableGravity = 0
+                    bool physxRigidBody:enableGyroscopicForces = 1
+                    float physxRigidBody:maxDepenetrationVelocity = 10
+                }
+            }
+        }
+    }
+
+    def Xform "ground" (
+        prepend references = @/opt/isaacsim_assets/Assets/Isaac/4.5/Isaac/Environments/Grid/default_environment.usd@
+    )
+    {
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def Material "physicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "PhysxMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+            float physxMaterial:compliantContactDamping = 0
+            float physxMaterial:compliantContactStiffness = 0
+            uniform token physxMaterial:frictionCombineMode = "multiply"
+            bool physxMaterial:improvePatchFriction = 1
+            uniform token physxMaterial:restitutionCombineMode = "multiply"
+        }
+
+        over "GroundPlane"
+        {
+            over "CollisionPlane" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </World/ground/physicsMaterial> (
+                    bindMaterialAs = "strongerThanDescendants"
+                )
+            }
+        }
+
+        over "Environment"
+        {
+            float3 xformOp:scale = (20000, 20000, 1)
+        }
+
+        over "Looks"
+        {
+            over "theGrid"
+            {
+                over "Shader"
+                {
+                    color3f inputs:diffuse_tint = (0.065, 0.0725, 0.08)
+                }
+            }
+        }
+
+        over "SphereLight"
+        {
+            token visibility = "invisible"
+        }
+    }
+
+    def DomeLight "Light"
+    {
+        color3f inputs:color = (0.75, 0.75, 0.75)
+        float inputs:colorTemperature = 6500
+        bool inputs:enableColorTemperature = 0
+        float inputs:exposure = 0
+        float inputs:intensity = 2000
+        bool inputs:normalize = 0
+        asset inputs:texture:file
+        token inputs:texture:format = "automatic"
+        bool visibleInPrimaryRay = 1
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Camera "Overview"
+    {
+        custom token cameraProjectionType (
+            allowedTokens = ["pinhole", "fisheyeOrthographic", "fisheyeEquidistant", "fisheyeEquisolid", "fisheyePolynomial", "fisheyeSpherical", "fisheyeKannalaBrandtK3", "fisheyeRadTanThinPrism", "omniDirectionalStereo"]
+        )
+        float2 clippingRange = (0.02, 100)
+        float focalLength = 180
+        custom float fthetaCx
+        custom float fthetaCy
+        custom float fthetaHeight
+        custom float fthetaMaxFov
+        custom float fthetaPolyA
+        custom float fthetaPolyB
+        custom float fthetaPolyC
+        custom float fthetaPolyD
+        custom float fthetaPolyE
+        custom float fthetaWidth
+        float horizontalAperture = 209.55
+        float verticalAperture = 130.96875
+        quatd xformOp:orient = (0.7364441156387329, 0.5870508551597595, 0.20955565571784973, 0.26288357377052307)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (1.7999999523162842, -2.200000047683716, 1.649999976158142)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Camera "ObserverRGBD"
+    {
+        custom token cameraProjectionType (
+            allowedTokens = ["pinhole", "fisheyeOrthographic", "fisheyeEquidistant", "fisheyeEquisolid", "fisheyePolynomial", "fisheyeSpherical", "fisheyeKannalaBrandtK3", "fisheyeRadTanThinPrism", "omniDirectionalStereo"]
+        )
+        float2 clippingRange = (0.02, 100)
+        float focalLength = 120
+        custom float fthetaCx
+        custom float fthetaCy
+        custom float fthetaHeight
+        custom float fthetaMaxFov
+        custom float fthetaPolyA
+        custom float fthetaPolyB
+        custom float fthetaPolyC
+        custom float fthetaPolyD
+        custom float fthetaPolyE
+        custom float fthetaWidth
+        float horizontalAperture = 209.55
+        float verticalAperture = 157.1625
+        quatd xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (-0.3689054846763611, 0.0322839692234993, 1.597386121749878)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+}
+
